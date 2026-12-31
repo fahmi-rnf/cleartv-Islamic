@@ -1523,9 +1523,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         java.util.Calendar now = java.util.Calendar.getInstance();
         String todayKey = PrayerTimes.key(now);
         PrayerTimes.Day today = PrayerTimes.day(this, prayerZone, todayKey);
-        if (today == null) {
-            prayerRow.setVisibility(View.GONE);
-            if (!prayerRefreshRunning && PrayerTimes.due(this, prayerZone, todayKey)) {
+        // due() also looks a month ahead, so ask even when today is already on disk.
+        if (!prayerRefreshRunning && PrayerTimes.due(this, prayerZone, todayKey)) {
                 prayerRefreshRunning = true;
                 final String zone = prayerZone;
                 new Thread(() -> {
@@ -1536,7 +1535,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                         if (ok && !isDestroyed()) updatePrayerTimes();
                     });
                 }, "prayer-times").start();
-            }
+        }
+        if (today == null) {
+            prayerRow.setVisibility(View.GONE);
             return;
         }
         int nowMin = now.get(java.util.Calendar.HOUR_OF_DAY) * 60 + now.get(java.util.Calendar.MINUTE);

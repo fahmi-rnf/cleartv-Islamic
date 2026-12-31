@@ -30,9 +30,9 @@ public class PrayerTimesTest {
         assertEquals(0, PrayerTimes.next(day, 300));
         assertEquals(2, PrayerTimes.next(day, 781));
         assertEquals(-1, PrayerTimes.next(day, 1215));
-        assertEquals("dalam 12 min", PrayerTimes.countdown(12));
-        assertEquals("dalam 1 j 5 min", PrayerTimes.countdown(65));
-        assertEquals("dalam 2 j", PrayerTimes.countdown(120));
+        assertEquals("dalam 12 menit", PrayerTimes.countdown(12));
+        assertEquals("dalam 1 jam 5 menit", PrayerTimes.countdown(65));
+        assertEquals("dalam 2 jam", PrayerTimes.countdown(120));
         assertEquals("05:49", PrayerTimes.format(349, true));
         assertEquals("1:01", PrayerTimes.format(781, false));
     }

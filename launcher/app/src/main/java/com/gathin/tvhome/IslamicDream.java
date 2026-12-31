@@ -29,9 +29,9 @@ import java.util.Random;
 final class IslamicDream {
     private static final String TAG = "TvHome.Dream";
     private static final long VERSE_MS = 3 * 60_000L;
-    private static final String[] DAYS = {"Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"};
-    private static final String[] MONTHS = {"Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos",
-            "September", "Oktober", "November", "Disember"};
+    private static final String[] DAYS = {"Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"};
+    private static final String[] MONTHS = {"Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus",
+            "September", "Oktober", "November", "Desember"};
 
     final View content;
     private final Context ctx;

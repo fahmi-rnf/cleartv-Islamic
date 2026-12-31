@@ -8,6 +8,8 @@ theme of step 6, so **never finish without step 6**. This file is the playbook. 
 AI model, large or small. Follow it in order, and read [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)
 before you improvise a fix.
 
+**This fork, for people in Indonesia:** follow [PASANG-INDONESIA.md](PASANG-INDONESIA.md) for the APK and step 6.
+
 ## First: check the model, before anything else
 
 As soon as you know the TV's or box's brand and model (the person names it, or it is on a photo or sticker),

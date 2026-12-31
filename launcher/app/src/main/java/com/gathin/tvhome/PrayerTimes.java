@@ -30,7 +30,7 @@ final class PrayerTimes {
     private static final long RETRY_MS = 60L * 60 * 1000;
     /** JAKIM's keys, in the order the row shows them. */
     private static final String[] KEYS = {"fajr", "dhuhr", "asr", "maghrib", "isha"};
-    static final String[] NAMES = {"Subuh", "Zohor", "Asar", "Maghrib", "Isyak"};
+    static final String[] NAMES = {"Subuh", "Dzuhur", "Ashar", "Maghrib", "Isya"};
     /** Month abbreviations as e-Solat writes them in its dates ("21-Okt-2026"). */
     private static final String[] MONTHS = {"jan", "feb", "mac", "apr", "mei", "jun", "jul", "ogo", "sep", "okt", "nov", "dis"};
     private static final String[] HIJRI_MONTHS = {"Muharram", "Safar", "Rabiulawal", "Rabiulakhir", "Jamadilawal",
@@ -73,20 +73,32 @@ final class PrayerTimes {
 
     /** True when the cache has no entry for today and no fetch failed in the last hour. */
     static boolean due(Context ctx, String zone, String todayKey) {
-        if (day(ctx, zone, todayKey) != null) return false;
-        return System.currentTimeMillis() - prefs(ctx).getLong("tried_" + zone, 0) >= RETRY_MS;
+        // Also due a month before the cache runs out, so tomorrow's Subuh is there over New Year.
+        Calendar ahead = Calendar.getInstance();
+        ahead.add(Calendar.DAY_OF_MONTH, 31);
+        if (day(ctx, zone, todayKey) != null && day(ctx, zone, key(ahead)) != null) return false;
+        return System.currentTimeMillis() - prefs(ctx).getLong("tried13_" + zone, 0) >= RETRY_MS;
     }
 
     /** Downloads the year's times for the zone. Blocking: call from a background thread. */
     static boolean refresh(Context ctx, String zone) {
-        prefs(ctx).edit().putLong("tried_" + zone, System.currentTimeMillis()).apply();
+        prefs(ctx).edit().putLong("tried13_" + zone, System.currentTimeMillis()).apply();
         File out = file(ctx, zone);
         if (out == null) return false;
         try {
-            byte[] body = get("https://www.e-solat.gov.my/index.php?r=esolatApi/TakwimSolat&period=year&zone="
-                    + java.net.URLEncoder.encode(zone, "UTF-8"), 512 * 1024);
-            JSONArray days = new JSONObject(new String(body, StandardCharsets.UTF_8)).optJSONArray("prayerTime");
-            if (days == null || days.length() == 0) throw new IllegalStateException("no prayerTime");
+            // Kemenag times from api.myquran.com (zone = city id, 1211 = Kab. Kuningan), one month per
+            // request, stored in the e-Solat shape that day() reads.
+            Calendar c = Calendar.getInstance();
+            c.set(Calendar.DAY_OF_MONTH, 1);
+            JSONArray days = new JSONArray();
+            for (int n = 0; n < 13; n++, c.add(Calendar.MONTH, 1)) {
+                byte[] body = get("https://api.myquran.com/v2/sholat/jadwal/"
+                        + java.net.URLEncoder.encode(zone, "UTF-8") + "/" + c.get(Calendar.YEAR) + "/" + (c.get(Calendar.MONTH) + 1), 64 * 1024);
+                JSONArray in = new JSONObject(new String(body, StandardCharsets.UTF_8))
+                        .getJSONObject("data").getJSONArray("jadwal");
+                for (int i = 0; i < in.length(); i++) days.put(fromKemenag(in.getJSONObject(i)));
+            }
+            if (days.length() < 365) throw new IllegalStateException("only " + days.length() + " days");
             File tmp = new File(out.getPath() + ".new");
             try (OutputStream os = new FileOutputStream(tmp)) {
                 os.write(days.toString().getBytes(StandardCharsets.UTF_8));
@@ -98,6 +110,18 @@ final class PrayerTimes {
             Log.w(TAG, "fetch failed for " + zone + ": " + e.getMessage());
             return false;
         }
+    }
+
+    /** myQuran's {"date":"2027-01-01","subuh":"04:11",...} to e-Solat's keys. */
+    private static JSONObject fromKemenag(JSONObject d) throws org.json.JSONException {
+        String[] p = d.getString("date").split("-");
+        return new JSONObject()
+                .put("date", p[2] + "-" + MONTHS[Integer.parseInt(p[1]) - 1] + "-" + p[0])
+                .put("fajr", d.getString("subuh"))
+                .put("dhuhr", d.getString("dzuhur"))
+                .put("asr", d.getString("ashar"))
+                .put("maghrib", d.getString("maghrib"))
+                .put("isha", d.getString("isya"));
     }
 
     /** "21-10-2026" for a calendar day, the key {@link #dateKey} gives e-Solat's dates. */
@@ -158,8 +182,8 @@ final class PrayerTimes {
     /** "dalam 12 min", "dalam 1 j 5 min", "dalam 2 j". */
     static String countdown(int minutesLeft) {
         int h = minutesLeft / 60, m = minutesLeft % 60;
-        if (h == 0) return "dalam " + Math.max(1, m) + " min";
-        return m == 0 ? "dalam " + h + " j" : "dalam " + h + " j " + m + " min";
+        if (h == 0) return "dalam " + Math.max(1, m) + " menit";
+        return m == 0 ? "dalam " + h + " jam" : "dalam " + h + " jam " + m + " menit";
     }
 
     /** "05:49" in 24-hour time, "5:49" in 12-hour time (the clock beside it says AM or PM). */
