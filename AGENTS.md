@@ -1,14 +1,12 @@
 # Instructions for AI agents
 
 You are helping someone set up **Clear TV Islamic** on their own TV: on Android TV and Google TV, debloat it and install
-this launcher as the home screen, with **JAKIM prayer times under the clock, the azan at every prayer, an Islamic
+this launcher as the home screen, with **Kemenag (Indonesia) prayer times under the clock, the azan at every prayer, an Islamic
 screensaver with verses of the Quran, and mosque photos behind Home** (Mecca, Medina and more); on LG webOS, install
 the webOS app. The Islamic features are the reason people install this version: they only turn on with the Islamic
 theme of step 6, so **never finish without step 6**. This file is the playbook. It is written for any brand and for any
 AI model, large or small. Follow it in order, and read [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)
 before you improvise a fix.
-
-**This fork, for people in Indonesia:** follow [PASANG-INDONESIA.md](PASANG-INDONESIA.md) for the APK and step 6.
 
 ## First: check the model, before anything else
 
@@ -194,25 +192,19 @@ Written so that any model can follow it to the letter:
 Without this step the TV shows the plain launcher (a grey clock and Bing's places), and the person will think the
 install failed. Do all of it:
 
-1. **Ask where they live** (state and district) and find their **JAKIM zone code** on
-   [e-solat.gov.my](https://www.e-solat.gov.my): for example `WLY01` Kuala Lumpur and Putrajaya, `SGR01` Gombak,
-   Petaling, Sepang, Hulu Langat, Hulu Selangor and Shah Alam, `JHR02` Johor Bahru, Kota Tinggi, Mersing and Kulai,
-   `TRG04` Kemaman and Dungun. Never guess a zone: wrong prayer times are worse than none. Check it answers:
-   `curl -s "https://www.e-solat.gov.my/index.php?r=esolatApi/TakwimSolat&period=today&zone=<ZONE>"` must return a
-   `prayerTime` list. If they are outside Malaysia, say plainly that the prayer times come from JAKIM and cover
-   Malaysia only, and ask before going on.
-2. **Make their theme folder** from the Islamic one, outside the tracked files: `cp -R themes/islamik backup/theme`
-   (`backup/` is gitignored). In `backup/theme/config.json` set `"prayer_zone"` to their zone, and add
-   `"dock_apps"` with the four apps they picked, in order (package names from `pm list packages -3`).
-3. **The azan**: `themes/islamik` already has `azan.mp3` (Ustaz Asri Ibrahim, Rabbani) and `azan-subuh.mp3`. Ask
+1. **Ask which city or regency they live in** (Indonesia). Never guess: wrong prayer times are worse than none.
+   If they are outside Indonesia, say the prayer times cover Indonesia only, and ask before going on.
+2. **Make their theme** with `python3 tools/pilih-kota.py <city>` (it copies `themes/indonesia`, default zone
+   `1301` Jakarta, to `backup/theme` and sets `"prayer_zone"`). Add `"dock_apps"` with the four apps they picked.
+   Check the TV's time zone matches the city (WIB/WITA/WIT).
+3. **The azan**: `backup/theme` already has `azan.mp3` (Ustaz Asri Ibrahim, Rabbani) and `azan-subuh.mp3`. Ask
    whether they want these or their own recordings; theirs replace the files of the same name.
-4. **Mosque photos**: `python3 tools/masjid-photos.py backup/theme` (13 photos, about 9 MB, from Wikimedia Commons;
-   say so before downloading). They go behind Home and the screensaver.
+4. **Mosque photos**: already in `backup/theme/masjid`; nothing to download.
 5. **Push it**: `TV_HOST=<ip> tools/theme.sh backup/theme` (Windows: `tools\theme.ps1 -TvHost <ip> backup\theme`).
    With the photos and the azan this takes a few minutes.
 6. **The screensaver**: `settings put secure screensaver_components com.gathin.tvhome/.ClockDream`.
 7. **Check**, one at a time:
-   - `logcat -d -s TvHome.Solat` shows `saved 365 days for <ZONE>` within a minute (the TV needs internet).
+   - `logcat -d -s TvHome.Solat` shows `saved <N> days for <ZONE>` within a minute (the TV needs internet).
    - A screenshot of Home (ask first) shows the prayer row under the clock and a mosque behind the apps.
    - With the person's go-ahead (it plays the azan aloud): `touch /sdcard/Android/data/com.gathin.tvhome/files/azan-now`,
      press Home, and within a minute `logcat -d -s TvHome.Azan` shows `azan <prayer>` and the azan plays; any

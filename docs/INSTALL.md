@@ -1,6 +1,6 @@
 # Installing Clear TV Islamic, step by step
 
-<p><b>English</b> · <a href="INSTALL.ms.md">Bahasa Melayu</a> · <a href="../README.md">Back to the README</a></p>
+<p><b>English</b> · <a href="INSTALL.id.md">Bahasa Indonesia</a> · <a href="../README.md">Back to the README</a></p>
 
 This guide is for anyone. You will not need to code, and you will not need Java or the Android SDK: you will copy
 a few commands from this page into your computer. It takes about 30 minutes, and everything can be undone.
@@ -130,45 +130,23 @@ The screen on the TV changes a few times. It has finished when you see
 
 If anything goes wrong, the script puts the TV's own home screen back by itself and tells you why.
 
-### 11. Make your own settings (your "theme")
+### 11. Pick your city or regency
 
-1. Copy the folder `themes/islamik` and name the copy `my-theme` (in the same `cleartv-Islamic-main` folder).
-2. Open `my-theme/config.json` in a text editor (TextEdit on Mac, Notepad on Windows). It looks like this:
-   ```json
-   {
-     "prayer_zone": "TRG04",
-     "azan": true,
-     "reduced_motion": true
-   }
-   ```
-3. Change **`TRG04`** to your **JAKIM zone**. Find it on [e-solat.gov.my](https://www.e-solat.gov.my): the zone
-   list shows codes such as `WLY01` (Kuala Lumpur, Putrajaya), `SGR01` (Gombak, Petaling, Sepang, Hulu Langat,
-   Hulu Selangor, Shah Alam), `JHR02` (Johor Bahru, Kota Tinggi, Mersing, Kulai) or `TRG04` (Kemaman, Dungun).
-4. Optional, to choose the four apps in the dock, add a line with their package names, for example:
-   `"dock_apps": ["com.google.android.youtube.tv", "com.netflix.ninja", "com.tm.unifitv", "com.amazon.amazonvideo.livingroom"],`
-   You can also arrange the apps later with the remote: hold **OK** on an app, choose **Move**.
+Run `python3 tools/pilih-kota.py` (Windows: `py tools\pilih-kota.py`), type the name, then the number. It writes
+`backup/theme`, which already holds the azan recordings and mosque photos. The TV's time zone must match the city.
 
-### 12. Choose your azan (optional)
+### 12. Your own azan (optional)
 
-`my-theme` already has an azan: **`azan.mp3`** (Ustaz Asri Ibrahim, Rabbani) for Zohor, Asar, Maghrib and
-Isyak, and **`azan-subuh.mp3`** for Subuh. To use another voice, replace either file with your own recording,
-keeping exactly the same name.
+Replace `backup/theme/azan.mp3` or `azan-subuh.mp3`, keeping the name.
 
-### 13. Add the mosque photos (optional)
+### 13. Mosque photos
 
-- **Mac:** `python3 tools/masjid-photos.py my-theme`
-- **Windows:** `py tools\masjid-photos.py my-theme`
+Already in `backup/theme/masjid`; nothing to download.
 
-This downloads 13 photos (Masjid al-Haram, the Kaaba, the Prophet's Mosque, Quba, the Crystal Mosque, Putra
-Mosque, Istanbul, Brunei and more, about 9 MB) from Wikimedia Commons into `my-theme/masjid`.
+### 14. Send it to the TV
 
-### 14. Send your settings to the TV
-
-- **Mac:** `tools/theme.sh my-theme`
-- **Windows:** `tools\theme.ps1 my-theme`
-
-With the photos and azan files this can take a few minutes. Home restarts with your prayer times under the
-clock. The year's prayer times arrive from JAKIM within a minute (the TV needs internet).
+- **Mac:** `tools/theme.sh backup/theme`
+- **Windows:** `tools\theme.ps1 backup\theme`
 
 ### 15. Turn on the Islamic screensaver
 

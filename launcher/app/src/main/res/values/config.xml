@@ -52,8 +52,8 @@
          Gregorian date. -->
     <bool name="shamsi_date">false</bool>
 
-    <!-- JAKIM e-Solat zone (e.g. TRG04 for Kemaman and Dungun, WLY01 for Kuala Lumpur) for the prayer
-         times under the clock. Empty: no prayer times, and no request to e-Solat. -->
+    <!-- myQuran city id (e.g. 1301 Jakarta, 1211 Kuningan) for the prayer times under the clock.
+         Empty: no prayer times, and no request is made. -->
     <string name="prayer_zone" translatable="false"></string>
 
     <!-- At each prayer time, the azan screen, with azan.mp3 (azan-subuh.mp3 for Subuh) from the theme
